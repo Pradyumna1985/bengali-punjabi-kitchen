@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep branding images and the browser-tab icon in asset pointers; use a new immutable icon URL when replacing artwork so browser caches cannot retain the previous emblem.

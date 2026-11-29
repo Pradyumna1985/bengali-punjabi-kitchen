@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { KITCHEN_INFO, buildWhatsAppUrl } from "@/data/kitchen";
 import { BrandMark } from "@/components/BrandMark";
 import { CursorCooker } from "@/components/CursorCooker";
+import faviconAsset from "@/assets/maach-makki-favicon-bright.png.asset.json";
 
 function NotFoundComponent() {
   return (
@@ -107,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "icon", href: faviconAsset.url, type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
