@@ -1,4 +1,4 @@
-import logoAsset from "@/assets/maach-makki-logo-bright.png.asset.json";
+import logoAsset from "@/assets/maach-makki-footer-vibrant.png.asset.json";
 import markAsset from "@/assets/maach-makki-mark-bright.png.asset.json";
 
 function MaachIcon({ className }: { className?: string }) {
@@ -62,7 +62,7 @@ export function BrandMark({ size = "header", subtitle }: BrandMarkProps) {
         alt="Maach & Makki — Punjabi female chef and Bengali male chef beside a fish, corn, and clay pot"
         width={1251}
         height={1244}
-        className="h-32 w-auto object-contain drop-shadow-sm sm:h-36"
+        className="h-56 w-auto max-w-full object-contain sm:h-64"
       />
     );
   }
