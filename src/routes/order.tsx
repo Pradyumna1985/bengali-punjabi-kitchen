@@ -292,7 +292,7 @@ function OrderAndFeedbackPage() {
 
       <section id="feedbacks" className="mt-16 border-t border-border pt-14">
         <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <h2 className="text-3xl font-bold text-foreground">Customer Feedbacks</h2>
             <p className="mt-2 text-base text-muted-foreground">
               Honest words from families across Kanchrapara, Kalyani, and Halisahar.
@@ -320,7 +320,7 @@ function OrderAndFeedbackPage() {
           <form
             onSubmit={handleFeedbackSubmit}
             noValidate
-            className="h-fit rounded-2xl border border-border bg-saffron-band p-6 sm:p-8 lg:col-span-5"
+            className="h-fit min-w-0 rounded-2xl border border-border bg-saffron-band p-6 sm:p-8 lg:col-span-5"
           >
             <h3 className="text-2xl font-bold text-foreground">Share Your Feedback</h3>
             <p className="mt-1 text-base text-muted-foreground">
@@ -361,7 +361,7 @@ function OrderAndFeedbackPage() {
 
               <div className="space-y-2">
                 <Label className="text-base">Rating</Label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}

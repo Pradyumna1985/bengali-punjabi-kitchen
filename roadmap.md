@@ -1,3 +1,8 @@
+# Reading controls
+
+- [x] Add shared text-size and high-contrast controls.
+- [x] Verify preference retention and all pages at enlarged sizes on mobile and desktop.
+
 # Logo update
 
 - [x] Brighten the header and footer artwork and enlarge it slightly for clarity.

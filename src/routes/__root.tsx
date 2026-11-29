@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { KITCHEN_INFO, buildWhatsAppUrl } from "@/data/kitchen";
 import { BrandMark } from "@/components/BrandMark";
 import { CursorCooker } from "@/components/CursorCooker";
+import { ReadingControls } from "@/components/ReadingControls";
 import faviconAsset from "@/assets/maach-makki-favicon-bright.png.asset.json";
 
 function NotFoundComponent() {
@@ -146,9 +147,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <CursorCooker />
+        <ReadingControls />
         <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-            <Link to="/" className="shrink-0">
+            <Link to="/" className="min-w-0">
               <BrandMark size="header" subtitle="Bengali & Punjabi Cloud Kitchen" />
             </Link>
 

@@ -202,6 +202,62 @@
   }
 }
 
+html.high-contrast {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0 0 0);
+  --primary: oklch(0.35 0.14 28);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0 0);
+  --secondary-foreground: oklch(0 0 0);
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.25 0 0);
+  --accent: oklch(0.88 0.12 84);
+  --accent-foreground: oklch(0 0 0);
+  --border: oklch(0.35 0 0);
+  --input: oklch(0.35 0 0);
+  --ring: oklch(0 0 0);
+  --whatsapp: oklch(0.32 0.09 148);
+  --whatsapp-foreground: oklch(1 0 0);
+  --hero-foreground: oklch(1 0 0);
+  --hero-overlay: oklch(0 0 0 / 90%);
+  --saffron-band: oklch(0.96 0 0);
+  --brand-ring: oklch(0.4 0.07 74);
+  --veg: oklch(0.32 0.09 145);
+  --nonveg: oklch(0.35 0.14 25);
+  --destructive: oklch(0.35 0.14 25);
+  --destructive-foreground: oklch(1 0 0);
+}
+
+html.high-contrast .hero-scrim {
+  background: var(--hero-overlay);
+}
+
+html.high-contrast :focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Allow enlarged copy and controls to reflow rather than clip. */
+main, footer, header {
+  overflow-wrap: anywhere;
+}
+
+main a[class*="inline-flex"], main button {
+  white-space: normal;
+  height: auto;
+  min-height: 2.75rem;
+}
+
+@media (max-width: 480px) {
+  main h1 {
+    font-size: 2.5rem;
+  }
+}
+
 .cursor-cooker {
   position: fixed;
   top: 0;
