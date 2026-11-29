@@ -236,9 +236,38 @@ html.high-contrast .hero-scrim {
   background: var(--hero-overlay);
 }
 
-html.high-contrast :focus-visible {
-  outline: 3px solid var(--ring);
+/* A two-tone indicator stays visible over light sections, dark photos and buttons. */
+:root {
+  --focus-outline: oklch(0.15 0 0);
+  --focus-halo: oklch(1 0 0);
+}
+
+html body :focus-visible {
+  outline: 3px solid var(--focus-outline);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--focus-halo);
+}
+
+html body :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-block: 12rem 2rem;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (forced-colors: active) {
+  html body :focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 /* Allow enlarged copy and controls to reflow rather than clip. */

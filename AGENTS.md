@@ -31,3 +31,4 @@ use the editor.
 
 - Keep branding images and the browser-tab icon in asset pointers; use a new immutable icon URL when replacing artwork so browser caches cannot retain the previous emblem.
 - Apply reading preferences at the document root through shared controls, with browser-only storage after hydration, so every page shares accessible sizing and contrast without SSR mismatches.
+- Keep shared two-tone focus indicators, a skip-to-content link and route-change focus on the main landmark so keyboard users can track focus on every page; mobile navigation is a non-modal disclosure with Escape returning focus to its trigger.

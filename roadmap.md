@@ -1,3 +1,8 @@
+# Keyboard accessibility
+
+- [x] Strengthen focus indicators and add keyboard-friendly navigation and form feedback.
+- [x] Verify all pages and reading controls using keyboard-only interactions.
+
 # Reading controls
 
 - [x] Add shared text-size and high-contrast controls.

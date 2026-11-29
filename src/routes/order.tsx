@@ -115,14 +115,17 @@ function OrderAndFeedbackPage() {
 
     if (!trimmedName) {
       setPayError("Please enter your name so we know whose order this is.");
+      event.currentTarget.querySelector<HTMLInputElement>("#customer-name")?.focus();
       return;
     }
     if (!trimmedItems) {
       setPayError("Please list the dishes you would like to order.");
+      event.currentTarget.querySelector<HTMLTextAreaElement>("#order-items")?.focus();
       return;
     }
     if (!Number.isFinite(numericAmount) || numericAmount <= 0 || numericAmount > 25000) {
       setPayError("Please enter a valid payment amount between ₹1 and ₹25,000.");
+      event.currentTarget.querySelector<HTMLInputElement>("#payment-amount")?.focus();
       return;
     }
 
@@ -145,6 +148,7 @@ function OrderAndFeedbackPage() {
     const cleanComment = fbComment.trim();
     if (!cleanName || !cleanComment) {
       setFbError("Please add both your name and your feedback message.");
+      event.currentTarget.querySelector<HTMLElement>(cleanName ? "#fb-comment" : "#fb-name")?.focus();
       return;
     }
     if (fbRating < 1 || fbRating > 5) {
@@ -359,13 +363,15 @@ function OrderAndFeedbackPage() {
                 </select>
               </div>
 
-              <div className="space-y-2">
-                <Label className="text-base">Rating</Label>
+              <fieldset className="space-y-2">
+                <legend className="text-base font-medium">Rating</legend>
                 <div className="flex flex-wrap gap-2">
                   {[1, 2, 3, 4, 5].map((star) => (
-                    <button
+                    <Button
                       key={star}
+                      variant={star <= fbRating ? "default" : "outline"}
                       type="button"
+                      aria-pressed={star === fbRating}
                       onClick={() => setFbRating(star)}
                       aria-label={`Rate ${star} out of 5`}
                       className={
@@ -375,10 +381,10 @@ function OrderAndFeedbackPage() {
                       }
                     >
                       <Star className="size-5 fill-current" />
-                    </button>
+                    </Button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               <div className="space-y-2">
                 <Label htmlFor="fb-comment" className="text-base">
@@ -401,7 +407,7 @@ function OrderAndFeedbackPage() {
               </p>
             )}
             {fbSaved && (
-              <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-veg">
+              <p role="status" className="mt-4 flex items-center gap-2 text-sm font-semibold text-veg">
                 <CheckCircle2 className="size-4" />
                 Thank you! Your feedback has been added.
               </p>

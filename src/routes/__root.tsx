@@ -4,11 +4,12 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useLocation,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Menu, X, PhoneCall } from "lucide-react";
 
 import appCss from "../styles.css?url";
@@ -17,6 +18,7 @@ import { KITCHEN_INFO, buildWhatsAppUrl } from "@/data/kitchen";
 import { BrandMark } from "@/components/BrandMark";
 import { CursorCooker } from "@/components/CursorCooker";
 import { ReadingControls } from "@/components/ReadingControls";
+import { Button } from "@/components/ui/button";
 import faviconAsset from "@/assets/maach-makki-favicon-bright.png.asset.json";
 
 function NotFoundComponent() {
@@ -58,7 +60,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
               router.invalidate();
               reset();
@@ -66,7 +68,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
-          </button>
+          </Button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
@@ -135,6 +137,18 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const previousPath = useRef(pathname);
+
+  useEffect(() => {
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname;
+      setMobileMenuOpen(false);
+      main.current?.focus({ preventScroll: true });
+    }
+  }, [pathname]);
 
   const navLinks = [
     { to: "/" as const, label: "Home" },
@@ -146,9 +160,18 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <a href="#main-content" className="skip-link rounded-md bg-background px-4 py-3 font-semibold text-foreground" onClick={() => main.current?.focus()}>
+          Skip to main content
+        </a>
         <CursorCooker />
         <ReadingControls />
-        <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm" onKeyDown={(event) => {
+          if (event.key === "Escape" && mobileMenuOpen) {
+            event.preventDefault();
+            setMobileMenuOpen(false);
+            menuToggle.current?.focus();
+          }
+        }}>
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             <Link to="/" className="min-w-0">
               <BrandMark size="header" subtitle="Bengali & Punjabi Cloud Kitchen" />
@@ -177,18 +200,21 @@ function RootComponent() {
               </a>
             </nav>
 
-            <button
+            <Button
+              ref={menuToggle}
+              variant="outline"
               type="button"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="inline-flex size-11 items-center justify-center rounded-lg border border-border bg-card text-foreground md:hidden"
             >
               {mobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
-            </button>
+            </Button>
           </div>
 
-          {mobileMenuOpen && (
-            <nav aria-label="Mobile navigation" className="border-t border-border bg-card px-4 py-3 md:hidden">
+            <nav id="mobile-navigation" hidden={!mobileMenuOpen} aria-label="Mobile navigation" className="border-t border-border bg-card px-4 py-3 md:hidden">
               <div className="flex flex-col gap-1.5">
                 {navLinks.map((item) => (
                   <Link
@@ -204,10 +230,9 @@ function RootComponent() {
                 ))}
               </div>
             </nav>
-          )}
         </header>
 
-        <main className="flex-1">
+        <main ref={main} id="main-content" tabIndex={-1} aria-label="Main content" className="flex-1">
           <Outlet />
         </main>
 
