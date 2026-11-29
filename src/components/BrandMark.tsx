@@ -1,4 +1,5 @@
-import chefsEmblemImg from "@/assets/chefs-emblem.jpg";
+import logoAsset from "@/assets/maach-makki-logo.png.asset.json";
+import markAsset from "@/assets/maach-makki-mark.png.asset.json";
 
 function MaachIcon({ className }: { className?: string }) {
   return (
@@ -54,20 +55,26 @@ interface BrandMarkProps {
 }
 
 export function BrandMark({ size = "header", subtitle }: BrandMarkProps) {
-  const isFooter = size === "footer";
+  if (size === "footer") {
+    return (
+      <img
+        src={logoAsset.url}
+        alt="Maach & Makki — Punjabi female chef and Bengali male chef beside a fish, corn, and clay pot"
+        width={1251}
+        height={1244}
+        className="h-24 w-auto object-contain drop-shadow-sm sm:h-28"
+      />
+    );
+  }
 
   return (
     <div className="flex items-center gap-3">
       <img
-        src={chefsEmblemImg}
+        src={markAsset.url}
         alt="Punjabi female chef and Bengali male chef emblem for Maach & Makki"
-        width={816}
-        height={816}
-        className={
-          isFooter
-            ? "size-16 shrink-0 rounded-full object-cover ring-2 ring-brand-ring shadow-sm"
-            : "size-12 shrink-0 rounded-full object-cover ring-2 ring-brand-ring shadow-sm sm:size-14"
-        }
+        width={1230}
+        height={1230}
+        className="size-12 shrink-0 rounded-full bg-secondary object-contain ring-2 ring-brand-ring shadow-sm sm:size-14"
       />
       <div className="flex flex-col leading-tight">
         <span className="inline-flex flex-wrap items-center gap-1.5 font-display text-xl font-bold tracking-tight text-primary sm:text-2xl">
