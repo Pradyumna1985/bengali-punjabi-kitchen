@@ -180,19 +180,22 @@ function OrderAndFeedbackPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
       <div className="max-w-3xl">
         <h1 className="text-4xl font-bold text-foreground sm:text-5xl">
           WhatsApp Payment &amp; Customer Feedbacks
         </h1>
+        <div className="spice-divider mt-4" aria-hidden="true">
+          <span className="spice-divider-gem" />
+        </div>
         <p className="mt-3 text-lg text-muted-foreground">
           Scan the demo QR below, then tap the green button to send your payment note directly to{" "}
           <strong className="text-foreground">{KITCHEN_INFO.whatsappDisplay}</strong>.
         </p>
       </div>
 
-      <section className="mt-10 grid gap-8 lg:grid-cols-12">
-        <div className="min-w-0 rounded-2xl border border-border bg-saffron-band p-6 text-center sm:p-8 lg:col-span-5">
+      <section className="mt-9 grid gap-7 sm:mt-10 sm:gap-8 lg:grid-cols-12">
+        <div className="min-w-0 rounded-2xl border border-mustard-border/80 border-t-4 border-t-mustard bg-saffron-band p-5 text-center sm:p-8 lg:col-span-5">
           <p className="text-xs font-bold uppercase tracking-widest text-primary">
             Demo WhatsApp / UPI QR
           </p>
@@ -294,11 +297,14 @@ function OrderAndFeedbackPage() {
         </form>
       </section>
 
-      <section id="feedbacks" className="mt-16 border-t border-border pt-14">
+      <section id="feedbacks" className="mt-14 border-t border-mustard-border/80 pt-12 sm:mt-16 sm:pt-14">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
             <h2 className="text-3xl font-bold text-foreground">Customer Feedbacks</h2>
-            <p className="mt-2 text-base text-muted-foreground">
+            <div className="spice-divider mt-4" aria-hidden="true">
+              <span className="spice-divider-gem" />
+            </div>
+            <p className="mt-3 text-base text-muted-foreground">
               Honest words from families across Kanchrapara, Kalyani, and Halisahar.
             </p>
             <div className="mt-6 space-y-4">

@@ -10,7 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Menu, X, PhoneCall } from "lucide-react";
+import { Menu, X, PhoneCall, UtensilsCrossed, MessageCircle } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -172,7 +172,7 @@ function RootComponent() {
             menuToggle.current?.focus();
           }
         }}>
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 sm:px-6 md:flex md:items-center md:justify-between">
             <Link to="/" className="min-w-0">
               <BrandMark size="header" subtitle="Bengali & Punjabi Cloud Kitchen" />
             </Link>
@@ -208,7 +208,7 @@ function RootComponent() {
               aria-controls="mobile-navigation"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="inline-flex size-11 items-center justify-center rounded-lg border border-border bg-card text-foreground md:hidden"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-foreground md:hidden"
             >
               {mobileMenuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
             </Button>
@@ -228,6 +228,16 @@ function RootComponent() {
                     {item.label}
                   </Link>
                 ))}
+                <a
+                  href={buildWhatsAppUrl("Hi Maach & Makki! I would like to place an order.")}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 py-3 text-base font-semibold text-whatsapp-foreground transition-colors hover:bg-whatsapp/90"
+                >
+                  <PhoneCall className="size-4" />
+                  Order on WhatsApp
+                </a>
               </div>
             </nav>
         </header>
@@ -236,7 +246,7 @@ function RootComponent() {
           <Outlet />
         </main>
 
-        <footer className="border-t border-border bg-saffron-band">
+        <footer className="kitchen-border-top bg-saffron-band pb-20 md:pb-0">
           <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
             <div>
               <BrandMark size="footer" />
@@ -258,6 +268,28 @@ function RootComponent() {
             </div>
           </div>
         </footer>
+
+        <nav
+          aria-label="Quick menu and order actions"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-mustard-border bg-background/95 px-3 py-2.5 backdrop-blur-sm md:hidden"
+        >
+          <div className="mx-auto grid max-w-lg grid-cols-2 gap-2.5">
+            <Link
+              to="/menu"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+            >
+              <UtensilsCrossed className="size-4 shrink-0" />
+              <span>Browse Menu</span>
+            </Link>
+            <Link
+              to="/order"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-whatsapp px-3 py-2.5 text-sm font-semibold text-whatsapp-foreground shadow-sm transition-colors hover:bg-whatsapp/90"
+            >
+              <MessageCircle className="size-4 shrink-0" />
+              <span>Order &amp; Pay</span>
+            </Link>
+          </div>
+        </nav>
       </div>
     </QueryClientProvider>
   );

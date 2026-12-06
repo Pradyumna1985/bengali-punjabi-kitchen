@@ -68,24 +68,24 @@ export function BrandMark({ size = "header", subtitle }: BrandMarkProps) {
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
       <img
         src={markAsset.url}
         alt="Punjabi female chef and Bengali male chef emblem for Maach & Makki"
         width={1230}
         height={1230}
-        className="size-14 shrink-0 rounded-full bg-secondary object-contain ring-2 ring-brand-ring shadow-sm sm:size-16"
+        className="size-12 shrink-0 rounded-full bg-secondary object-contain ring-2 ring-brand-ring shadow-sm sm:size-15"
       />
-      <div className="flex flex-col leading-tight">
-        <span className="inline-flex flex-wrap items-center gap-1.5 font-display text-xl font-bold tracking-tight text-primary sm:text-2xl">
-          <MaachIcon className="h-5 w-7 shrink-0 sm:h-5 sm:w-8" />
+      <div className="flex min-w-0 flex-col leading-tight">
+        <span className="inline-flex flex-wrap items-center gap-1 font-display text-lg font-bold tracking-tight text-primary sm:gap-1.5 sm:text-2xl">
+          <MaachIcon className="h-4 w-6 shrink-0 sm:h-5 sm:w-8" />
           <span>Maach</span>
           <span className="text-brand-ring">&amp;</span>
           <span>Makki</span>
-          <MakkiIcon className="h-6 w-5 shrink-0 sm:h-6 sm:w-5" />
+          <MakkiIcon className="h-5 w-4 shrink-0 sm:h-6 sm:w-5" />
         </span>
         {subtitle && (
-          <span className="text-xs font-medium text-muted-foreground sm:text-sm">{subtitle}</span>
+          <span className="truncate text-xs font-medium text-muted-foreground sm:text-sm">{subtitle}</span>
         )}
       </div>
     </div>

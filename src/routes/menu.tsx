@@ -34,7 +34,7 @@ function DishCard({ item }: { item: MenuItem }) {
       <img src={item.image} alt={item.name} className="aspect-[16/10] w-full object-cover" />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <span
               className={
                 item.isVeg
@@ -69,63 +69,78 @@ function MenuPage() {
   const punjabiItems = MENU_ITEMS.filter((item) => item.cuisine === "punjabi");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
       <div className="max-w-3xl">
         <h1 className="text-4xl font-bold text-foreground sm:text-5xl">Our Fresh Daily Menu</h1>
+        <div className="spice-divider mt-4" aria-hidden="true">
+          <span className="spice-divider-gem" />
+        </div>
         <p className="mt-3 text-lg text-muted-foreground">
           Clear dishes, honest prices, cooked to order. {KITCHEN_INFO.deliverySummary}.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild variant="secondary" size="lg">
-            <a href="#bengali-menu">Jump to Bengali Cuisine</a>
+        <div className="mt-6 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
+          <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
+            <a href="#bengali-menu">Bengali Cuisine</a>
           </Button>
-          <Button asChild variant="secondary" size="lg">
-            <a href="#punjabi-menu">Jump to Punjabi Tadka Masala</a>
+          <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">
+            <a href="#punjabi-menu">Punjabi Tadka Masala</a>
           </Button>
-          <Button asChild variant="default" size="lg">
-            <Link to="/order">Go to WhatsApp Pay &amp; QR</Link>
+          <Button asChild variant="default" size="lg" className="w-full sm:w-auto">
+            <Link to="/order">WhatsApp Pay &amp; QR</Link>
           </Button>
         </div>
       </div>
 
-      <section id="bengali-menu" className="mt-14 scroll-mt-24">
-        <div className="overflow-hidden rounded-2xl border border-border bg-saffron-band md:grid md:grid-cols-5">
+      <section id="bengali-menu" className="mt-12 scroll-mt-24 sm:mt-14">
+        <div className="overflow-hidden rounded-2xl border border-mustard-border/80 border-t-4 border-t-mustard bg-saffron-band md:grid md:grid-cols-5">
           <img
             src={bengaliThaliImg}
             alt="Authentic Bengali Cuisine spread"
-            className="h-56 w-full object-cover md:col-span-2 md:h-full"
+            className="aspect-[16/10] w-full object-cover md:col-span-2 md:aspect-auto md:h-full"
           />
-          <div className="flex flex-col justify-center p-6 sm:p-8 md:col-span-3">
-            <h2 className="text-3xl font-bold text-foreground">Authentic Bengali Cuisine</h2>
+          <div className="flex flex-col justify-center p-5 sm:p-8 md:col-span-3">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Bengal &middot; East
+            </p>
+            <h2 className="mt-1 text-3xl font-bold text-foreground">Authentic Bengali Cuisine</h2>
             <p className="mt-2 text-base leading-relaxed text-muted-foreground">
               Traditional mustard-oil recipes, fresh river fish, tender slow-cooked kosha, and
               beloved sweet endings prepared the classic home way.
             </p>
           </div>
         </div>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-7 grid gap-5 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {bengaliItems.map((item) => (
             <DishCard key={item.id} item={item} />
           ))}
         </div>
       </section>
 
-      <section id="punjabi-menu" className="mt-16 scroll-mt-24">
-        <div className="overflow-hidden rounded-2xl border border-border bg-saffron-band md:grid md:grid-cols-5">
+      <div className="mx-auto mt-14 flex justify-center sm:mt-16" aria-hidden="true">
+        <div className="spice-divider">
+          <span className="spice-divider-gem" />
+        </div>
+      </div>
+
+      <section id="punjabi-menu" className="mt-10 scroll-mt-24 sm:mt-12">
+        <div className="overflow-hidden rounded-2xl border border-mustard-border/80 border-t-4 border-t-primary bg-saffron-band md:grid md:grid-cols-5">
           <img
             src={punjabiTadkaImg}
             alt="Punjabi Tadka Masala spread"
-            className="h-56 w-full object-cover md:col-span-2 md:h-full"
+            className="aspect-[16/10] w-full object-cover md:col-span-2 md:aspect-auto md:h-full"
           />
-          <div className="flex flex-col justify-center p-6 sm:p-8 md:col-span-3">
-            <h2 className="text-3xl font-bold text-foreground">Punjabi Tadka Masala</h2>
+          <div className="flex flex-col justify-center p-5 sm:p-8 md:col-span-3">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+              Punjab &middot; North
+            </p>
+            <h2 className="mt-1 text-3xl font-bold text-foreground">Punjabi Tadka Masala</h2>
             <p className="mt-2 text-base leading-relaxed text-muted-foreground">
               Rich whole-spice gravies, smoky desi ghee tempering, and soft clay-oven breads made
               for hearty family lunches and cozy dinners.
             </p>
           </div>
         </div>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-7 grid gap-5 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {punjabiItems.map((item) => (
             <DishCard key={item.id} item={item} />
           ))}
