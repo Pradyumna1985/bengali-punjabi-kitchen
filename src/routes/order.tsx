@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { CheckCircle2, MessageCircle, Star } from "lucide-react";
+import { CheckCircle2, MessageCircle, Minus, Plus, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,26 +9,33 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   INITIAL_FEEDBACKS,
   KITCHEN_INFO,
+  MENU_ITEMS,
   buildWhatsAppUrl,
   type CustomerFeedback,
   type DeliveryZone,
 } from "@/data/kitchen";
+import {
+  MAX_ITEM_QUANTITY,
+  buildWhatsAppOrderMessage,
+  getOrderTotal,
+  whatsAppOrderSchema,
+} from "@/lib/whatsapp-order";
 
 const FEEDBACK_STORAGE_KEY = "maach-and-makki-feedbacks-v1";
 
 export const Route = createFileRoute("/order")({
   head: () => ({
     meta: [
-      { title: "WhatsApp Payment & Customer Feedbacks — Maach & Makki" },
+      { title: "Build Your Order & Pay on WhatsApp — Maach & Makki" },
       {
         name: "description",
         content:
-          "Scan the Maach & Makki demo WhatsApp/UPI payment QR, confirm your order to +91 83360 68750, and read customer feedbacks from Kanchrapara, Kalyani, and Halisahar.",
+          "Choose Bengali and Punjabi dishes and quantities, calculate your total, and send your Maach & Makki order to +91 83360 68750 on WhatsApp. Delivery in Kanchrapara, Kalyani, and Halisahar.",
       },
-      { property: "og:title", content: "WhatsApp Pay & Customer Feedbacks — Maach & Makki" },
+      { property: "og:title", content: "Build Your Maach & Makki Order" },
       {
         property: "og:description",
-        content: "Easy WhatsApp payment QR and real customer reviews for Maach & Makki cloud kitchen.",
+        content: "Choose dishes and quantities, then send your ready-made order on WhatsApp.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,11 +77,20 @@ function DemoPaymentQr() {
       className="mx-auto size-52 rounded-xl border-2 border-border bg-card p-3 text-foreground"
     >
       {modules.map((row, y) =>
-        row.split("").map((cell, x) =>
-          cell === "1" ? (
-            <rect key={`${x}-${y}`} x={x + 2} y={y + 2} width="1" height="1" fill="currentColor" />
-          ) : null,
-        ),
+        row
+          .split("")
+          .map((cell, x) =>
+            cell === "1" ? (
+              <rect
+                key={`${x}-${y}`}
+                x={x + 2}
+                y={y + 2}
+                width="1"
+                height="1"
+                fill="currentColor"
+              />
+            ) : null,
+          ),
       )}
     </svg>
   );
@@ -83,9 +99,15 @@ function DemoPaymentQr() {
 function OrderAndFeedbackPage() {
   const [customerName, setCustomerName] = useState("");
   const [deliveryZone, setDeliveryZone] = useState<DeliveryZone>("Kalyani");
-  const [orderItems, setOrderItems] = useState("1x Shorshe Ilish, 1x Punjabi Dal Tadka Masala");
-  const [amountInput, setAmountInput] = useState("550");
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [payError, setPayError] = useState("");
+
+  const selections = MENU_ITEMS.flatMap((item) => {
+    const quantity = quantities[item.id] ?? 0;
+    return quantity > 0 ? [{ itemId: item.id, quantity }] : [];
+  });
+  const orderTotal = getOrderTotal(selections);
+  const totalItems = selections.reduce((total, selection) => total + selection.quantity, 0);
 
   const [feedbacks, setFeedbacks] = useState<CustomerFeedback[]>(INITIAL_FEEDBACKS);
   const [fbName, setFbName] = useState("");
@@ -107,39 +129,48 @@ function OrderAndFeedbackPage() {
     }
   }, []);
 
-  function handleWhatsAppPay(event: FormEvent) {
+  function changeQuantity(itemId: string, change: number) {
+    setQuantities((current) => ({
+      ...current,
+      [itemId]: Math.min(MAX_ITEM_QUANTITY, Math.max(0, (current[itemId] ?? 0) + change)),
+    }));
+    setPayError("");
+  }
+
+  function handleWhatsAppOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     const trimmedName = customerName.trim();
-    const trimmedItems = orderItems.trim();
-    const numericAmount = Number(amountInput);
 
     if (!trimmedName) {
       setPayError("Please enter your name so we know whose order this is.");
-      event.currentTarget.querySelector<HTMLInputElement>("#customer-name")?.focus();
+      form.querySelector<HTMLInputElement>("#customer-name")?.focus();
       return;
     }
-    if (!trimmedItems) {
-      setPayError("Please list the dishes you would like to order.");
-      event.currentTarget.querySelector<HTMLTextAreaElement>("#order-items")?.focus();
+    if (trimmedName.length > 100) {
+      setPayError("Please keep your name under 100 characters.");
+      form.querySelector<HTMLInputElement>("#customer-name")?.focus();
       return;
     }
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0 || numericAmount > 25000) {
-      setPayError("Please enter a valid payment amount between ₹1 and ₹25,000.");
-      event.currentTarget.querySelector<HTMLInputElement>("#payment-amount")?.focus();
+    if (selections.length === 0) {
+      setPayError("Please choose at least one dish using the plus buttons.");
+      form.querySelector<HTMLButtonElement>("#add-shorshe-ilish")?.focus();
+      return;
+    }
+
+    const result = whatsAppOrderSchema.safeParse({
+      customerName: trimmedName,
+      deliveryZone,
+      selections,
+    });
+    if (!result.success) {
+      setPayError("Please check your delivery area and dish quantities, then try again.");
       return;
     }
 
     setPayError("");
-    const msg = [
-      `Hi Maach & Makki!`,
-      `Name: ${trimmedName}`,
-      `Delivery Area: ${deliveryZone}`,
-      `Order: ${trimmedItems}`,
-      `Amount Paid (Demo QR): ₹${Math.round(numericAmount)}`,
-      `Please confirm my order!`,
-    ].join("\n");
-
-    window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
+    const message = buildWhatsAppOrderMessage(result.data);
+    window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
   }
 
   function handleFeedbackSubmit(event: FormEvent) {
@@ -148,7 +179,9 @@ function OrderAndFeedbackPage() {
     const cleanComment = fbComment.trim();
     if (!cleanName || !cleanComment) {
       setFbError("Please add both your name and your feedback message.");
-      event.currentTarget.querySelector<HTMLElement>(cleanName ? "#fb-comment" : "#fb-name")?.focus();
+      event.currentTarget
+        .querySelector<HTMLElement>(cleanName ? "#fb-comment" : "#fb-name")
+        ?.focus();
       return;
     }
     if (fbRating < 1 || fbRating > 5) {
@@ -183,19 +216,20 @@ function OrderAndFeedbackPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
       <div className="max-w-3xl">
         <h1 className="text-4xl font-bold text-foreground sm:text-5xl">
-          WhatsApp Payment &amp; Customer Feedbacks
+          Build Your Order &amp; Pay on WhatsApp
         </h1>
         <div className="spice-divider mt-4" aria-hidden="true">
           <span className="spice-divider-gem" />
         </div>
         <p className="mt-3 text-lg text-muted-foreground">
-          Scan the demo QR below, then tap the green button to send your payment note directly to{" "}
-          <strong className="text-foreground">{KITCHEN_INFO.whatsappDisplay}</strong>.
+          Choose your dishes and quantities, then send the complete order directly to{" "}
+          <strong className="text-foreground">{KITCHEN_INFO.whatsappDisplay}</strong>. The total is
+          calculated for you.
         </p>
       </div>
 
       <section className="mt-9 grid gap-7 sm:mt-10 sm:gap-8 lg:grid-cols-12">
-        <div className="min-w-0 rounded-2xl border border-mustard-border/80 border-t-4 border-t-mustard bg-saffron-band p-5 text-center sm:p-8 lg:col-span-5">
+        <div className="min-w-0 self-start rounded-2xl border border-mustard-border/80 border-t-4 border-t-mustard bg-saffron-band p-5 text-center sm:p-8 lg:col-span-5">
           <p className="text-xs font-bold uppercase tracking-widest text-primary">
             Demo WhatsApp / UPI QR
           </p>
@@ -210,17 +244,17 @@ function OrderAndFeedbackPage() {
             WhatsApp Pay Number: {KITCHEN_INFO.whatsappDisplay}
           </p>
           <p className="mt-4 rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
-            This is a demo QR for preview. After scanning, share your payment screenshot on
-            WhatsApp to confirm delivery.
+            This is a demo QR for preview. After scanning, share your payment screenshot on WhatsApp
+            to confirm delivery.
           </p>
         </div>
 
         <form
-          onSubmit={handleWhatsAppPay}
+          onSubmit={handleWhatsAppOrder}
           noValidate
-          className="min-w-0 rounded-2xl border border-border bg-card p-6 sm:p-8 lg:col-span-7"
+          className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-8 lg:col-span-7"
         >
-          <h2 className="text-2xl font-bold text-foreground">Confirm Your Order on WhatsApp</h2>
+          <h2 className="text-2xl font-bold text-foreground">Choose Your Dishes</h2>
           <p className="mt-1 text-base text-muted-foreground">{KITCHEN_INFO.deliverySummary}.</p>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -233,6 +267,8 @@ function OrderAndFeedbackPage() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="e.g. Sourav Sen"
+                autoComplete="name"
+                maxLength={100}
                 className="h-12 text-base"
               />
             </div>
@@ -256,32 +292,99 @@ function OrderAndFeedbackPage() {
             </div>
           </div>
 
-          <div className="mt-5 space-y-2">
-            <Label htmlFor="order-items" className="text-base">
-              Dishes You Want to Order
-            </Label>
-            <Textarea
-              id="order-items"
-              value={orderItems}
-              onChange={(e) => setOrderItems(e.target.value)}
-              rows={3}
-              className="text-base"
-            />
-          </div>
+          <fieldset className="mt-7">
+            <legend className="text-lg font-bold text-foreground">
+              Menu items &amp; quantities
+            </legend>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Tap plus to add a dish and minus to reduce it. You can choose up to 20 of each.
+            </p>
+            <div className="mt-4 space-y-3">
+              {MENU_ITEMS.map((item) => {
+                const quantity = quantities[item.id] ?? 0;
+                return (
+                  <div
+                    key={item.id}
+                    className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4 min-[420px]:flex-row min-[420px]:items-center"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-base font-semibold leading-snug text-foreground">
+                        {item.name}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        <span
+                          className={
+                            item.isVeg ? "font-semibold text-veg" : "font-semibold text-nonveg"
+                          }
+                        >
+                          {item.isVeg ? "Veg" : "Non-veg"}
+                        </span>
+                        {" · "}
+                        {item.cuisine === "bengali" ? "Bengali" : "Punjabi"}
+                        {" · "}
+                        <span className="font-semibold text-foreground">₹{item.price}</span>
+                      </p>
+                    </div>
+                    <div
+                      className="flex shrink-0 items-center justify-end gap-2"
+                      role="group"
+                      aria-label={`${item.name} quantity controls`}
+                    >
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        disabled={quantity === 0}
+                        onClick={() => changeQuantity(item.id, -1)}
+                        aria-label={`Decrease ${item.name} quantity`}
+                        className="size-11 rounded-lg"
+                      >
+                        <Minus className="size-5" />
+                      </Button>
+                      <output
+                        aria-live="polite"
+                        aria-label={`${item.name} quantity`}
+                        className="min-w-9 text-center text-xl font-bold text-foreground"
+                      >
+                        {quantity}
+                      </output>
+                      <Button
+                        id={`add-${item.id}`}
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        disabled={quantity >= MAX_ITEM_QUANTITY}
+                        onClick={() => changeQuantity(item.id, 1)}
+                        aria-label={`Add one ${item.name}`}
+                        className="size-11 rounded-lg border-primary/40 text-primary"
+                      >
+                        <Plus className="size-5" />
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
 
-          <div className="mt-5 space-y-2">
-            <Label htmlFor="payment-amount" className="text-base">
-              Amount (₹)
-            </Label>
-            <Input
-              id="payment-amount"
-              type="number"
-              min={1}
-              max={25000}
-              value={amountInput}
-              onChange={(e) => setAmountInput(e.target.value)}
-              className="h-12 text-base"
-            />
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-6 rounded-xl border border-mustard-border bg-saffron-band p-5"
+          >
+            <div className="flex items-center justify-between gap-4 text-base text-muted-foreground">
+              <span>Selected items</span>
+              <strong className="text-foreground">{totalItems}</strong>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-4">
+              <span className="text-lg font-semibold text-foreground">Order total</span>
+              <strong className="font-display text-3xl text-primary">
+                ₹{orderTotal.toLocaleString("en-IN")}
+              </strong>
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Availability, delivery, and payment are confirmed with you on WhatsApp.
+            </p>
           </div>
 
           {payError && (
@@ -290,14 +393,22 @@ function OrderAndFeedbackPage() {
             </p>
           )}
 
-          <Button type="submit" variant="whatsapp" size="xl" className="mt-6 w-full whitespace-normal">
+          <Button
+            type="submit"
+            variant="whatsapp"
+            size="xl"
+            className="mt-6 w-full whitespace-normal"
+          >
             <MessageCircle className="size-5" />
-            Pay &amp; Order on WhatsApp
+            Send Order on WhatsApp
           </Button>
         </form>
       </section>
 
-      <section id="feedbacks" className="mt-14 border-t border-mustard-border/80 pt-12 sm:mt-16 sm:pt-14">
+      <section
+        id="feedbacks"
+        className="mt-14 border-t border-mustard-border/80 pt-12 sm:mt-16 sm:pt-14"
+      >
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
             <h2 className="text-3xl font-bold text-foreground">Customer Feedbacks</h2>
@@ -413,7 +524,10 @@ function OrderAndFeedbackPage() {
               </p>
             )}
             {fbSaved && (
-              <p role="status" className="mt-4 flex items-center gap-2 text-sm font-semibold text-veg">
+              <p
+                role="status"
+                className="mt-4 flex items-center gap-2 text-sm font-semibold text-veg"
+              >
                 <CheckCircle2 className="size-4" />
                 Thank you! Your feedback has been added.
               </p>

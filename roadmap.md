@@ -1,3 +1,9 @@
+# WhatsApp order form
+
+- [x] Add menu-item and quantity controls with an automatic order total.
+- [x] Validate and build the ready-to-send WhatsApp order message.
+- [x] Test ordering, keyboard controls, and mobile layout.
+
 # Keyboard accessibility
 
 - [x] Strengthen focus indicators and add keyboard-friendly navigation and form feedback.
