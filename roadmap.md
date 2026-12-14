@@ -1,3 +1,8 @@
+# Dish dietary labels
+
+- [x] Add vegetarian, allergen, and spice-level labels to every menu and order-form dish.
+- [x] Verify the labels on desktop and mobile, including enlarged text and high contrast.
+
 # WhatsApp order form
 
 - [x] Add menu-item and quantity controls with an automatic order total.

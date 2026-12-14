@@ -3,6 +3,7 @@ import { MessageCircle } from "lucide-react";
 
 import bengaliThaliImg from "@/assets/bengali-thali.jpg";
 import punjabiTadkaImg from "@/assets/punjabi-tadka.jpg";
+import { DishLabels } from "@/components/DishLabels";
 import { Button } from "@/components/ui/button";
 import { KITCHEN_INFO, MENU_ITEMS, buildWhatsAppUrl, type MenuItem } from "@/data/kitchen";
 
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/menu")({
       { property: "og:title", content: "Maach & Makki Menu" },
       {
         property: "og:description",
-        content: "Shorshe Ilish, Kosha Mangsho, Punjabi Dal Tadka Masala, Paneer Butter Masala, and more.",
+        content:
+          "Shorshe Ilish, Kosha Mangsho, Punjabi Dal Tadka Masala, Paneer Butter Masala, and more.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -35,22 +37,14 @@ function DishCard({ item }: { item: MenuItem }) {
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span
-              className={
-                item.isVeg
-                  ? "inline-block text-xs font-bold uppercase tracking-wider text-veg"
-                  : "inline-block text-xs font-bold uppercase tracking-wider text-nonveg"
-              }
-            >
-              {item.isVeg ? "● Pure Veg" : "● Non-Veg"}
-            </span>
-            <h3 className="mt-1 text-xl font-bold text-foreground">{item.name}</h3>
+            <h3 className="text-xl font-bold text-foreground">{item.name}</h3>
           </div>
           <p className="shrink-0 font-display text-2xl font-bold text-primary">₹{item.price}</p>
         </div>
-        <p className="mt-2.5 flex-1 text-base leading-relaxed text-muted-foreground">
-          {item.description}
-        </p>
+        <p className="mt-2.5 text-base leading-relaxed text-muted-foreground">{item.description}</p>
+        <div className="mt-4 flex-1">
+          <DishLabels item={item} />
+        </div>
         <div className="mt-5">
           <Button asChild variant="whatsapp" size="lg" className="w-full text-base">
             <a href={buildWhatsAppUrl(orderMessage)} target="_blank" rel="noreferrer">
@@ -77,6 +71,10 @@ function MenuPage() {
         </div>
         <p className="mt-3 text-lg text-muted-foreground">
           Clear dishes, honest prices, cooked to order. {KITCHEN_INFO.deliverySummary}.
+        </p>
+        <p className="mt-3 rounded-xl border border-mustard-border/80 bg-mustard-soft px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+          Allergen labels use the listed ingredients. For any allergy, please confirm the
+          ingredients and kitchen handling with us on WhatsApp before ordering.
         </p>
         <div className="mt-6 grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
           <Button asChild variant="secondary" size="lg" className="w-full sm:w-auto">

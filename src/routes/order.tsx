@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, MessageCircle, Minus, Plus, Star } from "lucide-react";
 
+import { DishLabels } from "@/components/DishLabels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -299,6 +300,10 @@ function OrderAndFeedbackPage() {
             <p className="mt-1 text-sm text-muted-foreground">
               Tap plus to add a dish and minus to reduce it. You can choose up to 20 of each.
             </p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Allergen labels use the listed ingredients. Please confirm any allergy and kitchen
+              handling with us on WhatsApp before ordering.
+            </p>
             <div className="mt-4 space-y-3">
               {MENU_ITEMS.map((item) => {
                 const quantity = quantities[item.id] ?? 0;
@@ -312,18 +317,13 @@ function OrderAndFeedbackPage() {
                         {item.name}
                       </p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        <span
-                          className={
-                            item.isVeg ? "font-semibold text-veg" : "font-semibold text-nonveg"
-                          }
-                        >
-                          {item.isVeg ? "Veg" : "Non-veg"}
-                        </span>
-                        {" · "}
                         {item.cuisine === "bengali" ? "Bengali" : "Punjabi"}
                         {" · "}
                         <span className="font-semibold text-foreground">₹{item.price}</span>
                       </p>
+                      <div className="mt-2.5">
+                        <DishLabels item={item} compact />
+                      </div>
                     </div>
                     <div
                       className="flex shrink-0 items-center justify-end gap-2"
